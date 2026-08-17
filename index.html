@@ -86,21 +86,16 @@ input:focus-visible,button:focus-visible,summary:focus-visible{
   font-family:var(--display);font-size:15px;letter-spacing:.02em;
   color:var(--ochre-soft);margin:0 0 4px
 }
-.amount{
+.pair{
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;
+  margin:14px 0 0
+}
+.pair>div+div{padding-left:16px;border-left:1px solid rgba(242,243,234,.22)}
+.pair .k{font-size:12.5px;letter-spacing:.02em;color:var(--sage);margin:0 0 5px}
+.pair .v{
   font-family:var(--display);font-weight:600;
-  font-size:clamp(52px,15vw,72px);line-height:1;letter-spacing:-.02em;
+  font-size:clamp(34px,10vw,46px);line-height:1;letter-spacing:-.02em;
   font-variant-numeric:tabular-nums;margin:0
-}
-.amount small{font-size:.45em;font-weight:400;margin-left:.12em}
-.amountlabel{font-size:13px;letter-spacing:.02em;color:var(--sage);margin:8px 0 0}
-.split{
-  display:flex;gap:18px;margin:20px 0 0;padding:16px 0 0;
-  border-top:1px solid rgba(242,243,234,.22)
-}
-.split div{flex:1}
-.split .k{font-size:12px;color:var(--sage);margin:0 0 3px}
-.split .v{
-  font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums;margin:0
 }
 .capnote{
   margin:16px 0 0;padding:10px 12px;border-radius:9px;
@@ -178,16 +173,14 @@ footer{margin:26px 0 0;font-size:12.5px;color:var(--ink-60);line-height:1.5}
 
 <div class="result">
   <p class="pct" id="pct">–</p>
-  <p class="amount" id="beitrag">0<small>€</small></p>
-  <p class="amountlabel">Dein Familienbeitrag in diesem Monat</p>
-  <div class="split">
+  <div class="pair">
+    <div>
+      <p class="k">Familienbeitrag</p>
+      <p class="v" id="beitrag">0 €</p>
+    </div>
     <div>
       <p class="k">Bei dir bleiben</p>
       <p class="v" id="rest">0 €</p>
-    </div>
-    <div>
-      <p class="k">Im Jahr</p>
-      <p class="v" id="jahr">0 €</p>
     </div>
   </div>
   <p class="capnote" id="capnote"></p>
@@ -355,9 +348,8 @@ function rechne(){
   const b = beitrag(netto);
 
   $("pct").textContent = netto > 0 ? pctFmt(eff(netto)) + " von " + eur(netto) : "Noch nichts eingetragen";
-  $("beitrag").innerHTML = (netto > 0 ? b.toLocaleString("de-DE") : "0") + "<small>€</small>";
+  $("beitrag").textContent = eur(b);
   $("rest").textContent = eur(Math.max(0, netto - b));
-  $("jahr").textContent = eur(b * 12);
 
   const gedeckelt = netto > deckelAb + 0.5;
   $("capnote").className = "capnote" + (gedeckelt ? " on" : "");
