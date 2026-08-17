@@ -293,7 +293,8 @@ const W = 600, PAD_L = 8, PAD_R = 8, TOP = 16, BASE = 128;
 const YMAX = C.maxProzent * 1.12;
 const px = v => PAD_L + (v / XMAX) * (W - PAD_L - PAD_R);
 const py = p => BASE - (p / YMAX) * (BASE - TOP);
-const eff = v => v <= 0 ? 0 : (beitrag(v) / v) * 100;   // effektiver Anteil inkl. Deckelwirkung
+// effektiver Anteil inkl. Deckelwirkung — ungerundet, damit die Kurve glatt bleibt
+const eff = v => v <= 0 ? 0 : (Math.min(C.maxBeitrag, v * anteil(v) / 100) / v) * 100;
 
 function zeichneBand(netto){
   const pts = [];
