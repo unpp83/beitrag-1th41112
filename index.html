@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Familienbeitrag berechnen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400;0,500;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --oat:#EDEEE4;
+  --oat-2:#E3E5D8;
+  --forest:#2C4739;
+  --forest-2:#22392E;
+  --ink:#1B241F;
+  --ink-60:#5C6A61;
+  --line:#CDD1C1;
+  --ochre:#C0801F;
+  --ochre-soft:#E9C87E;
+  --sage:#A9BBA6;
+  --display:"Newsreader",Georgia,"Times New Roman",serif;
+  --body:"Karla",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--oat);color:var(--ink);
+  font-family:var(--body);font-size:16px;line-height:1.55;
+  padding:0 20px calc(48px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:620px;margin:0 auto}
+
+/* ---------- Kopf ---------- */
+header{padding:44px 0 26px}
+.eyebrow{
+  font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+  font-weight:700;color:var(--ink-60);margin:0 0 14px
+}
+h1{
+  font-family:var(--display);font-weight:600;
+  font-size:clamp(34px,9vw,46px);line-height:1.05;letter-spacing:-.015em;
+  margin:0 0 12px
+}
+h1 em{font-style:italic;font-weight:400;color:var(--forest)}
+.lede{margin:0;color:var(--ink-60);max-width:44ch}
+
+/* ---------- Eingabe ---------- */
+.panel{
+  background:var(--oat-2);border:1px solid var(--line);border-radius:var(--r);
+  padding:20px;margin:0 0 14px
+}
+label{display:block;font-size:13px;font-weight:700;letter-spacing:.02em;margin:0 0 7px}
+.hint{font-size:12.5px;color:var(--ink-60);margin:7px 0 0}
+.moneyfield{position:relative}
+.moneyfield input{
+  width:100%;font-family:var(--display);font-size:38px;font-weight:600;
+  padding:8px 46px 8px 14px;border:1.5px solid var(--line);border-radius:10px;
+  background:#FAFAF4;color:var(--ink);font-variant-numeric:tabular-nums
+}
+.moneyfield .cur{
+  position:absolute;right:16px;top:50%;transform:translateY(-50%);
+  font-family:var(--display);font-size:30px;color:var(--ink-60);pointer-events:none
+}
+input{font-family:var(--body);font-size:16px;color:var(--ink)}
+input:focus-visible,button:focus-visible,summary:focus-visible{
+  outline:2.5px solid var(--ochre);outline-offset:2px
+}
+.namefield input{
+  width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;background:#FAFAF4
+}
+
+/* ---------- Staffel-Band ---------- */
+.scale{margin:22px 0 0}
+.scale svg{display:block;width:100%;height:auto}
+.scalecap{font-size:12px;color:var(--ink-60);margin:8px 0 0}
+
+/* ---------- Ergebnis ---------- */
+.result{
+  background:var(--forest);color:#F2F3EA;border-radius:var(--r);
+  padding:24px 20px;margin:0 0 14px
+}
+.result .pct{
+  font-family:var(--display);font-size:15px;letter-spacing:.02em;
+  color:var(--ochre-soft);margin:0 0 4px
+}
+.amount{
+  font-family:var(--display);font-weight:600;
+  font-size:clamp(52px,15vw,72px);line-height:1;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;margin:0
+}
+.amount small{font-size:.45em;font-weight:400;margin-left:.12em}
+.amountlabel{font-size:13px;letter-spacing:.02em;color:var(--sage);margin:8px 0 0}
+.split{
+  display:flex;gap:18px;margin:20px 0 0;padding:16px 0 0;
+  border-top:1px solid rgba(242,243,234,.22)
+}
+.split div{flex:1}
+.split .k{font-size:12px;color:var(--sage);margin:0 0 3px}
+.split .v{
+  font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums;margin:0
+}
+.capnote{
+  margin:16px 0 0;padding:10px 12px;border-radius:9px;
+  background:rgba(233,200,126,.14);color:var(--ochre-soft);font-size:13px;display:none
+}
+.capnote.on{display:block}
+
+/* ---------- Überweisung ---------- */
+.copyline{
+  display:flex;align-items:center;gap:10px;
+  border:1.5px solid var(--line);border-radius:10px;background:#FAFAF4;
+  padding:10px 10px 10px 14px;margin:0 0 10px
+}
+.copyline .txt{flex:1;min-width:0;font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.copyline .txt b{
+  display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-60);font-weight:700
+}
+button.copy{
+  flex:none;border:1.5px solid var(--forest);background:var(--forest);color:#F2F3EA;
+  border-radius:8px;padding:9px 14px;font-family:var(--body);font-size:13.5px;font-weight:700;
+  cursor:pointer;transition:background .15s ease
+}
+button.copy:hover{background:var(--forest-2)}
+button.copy.done{background:var(--ochre);border-color:var(--ochre)}
+.meta{font-size:13px;color:var(--ink-60);margin:4px 0 0}
+
+/* ---------- Ausklapp ---------- */
+details{border-top:1px solid var(--line);padding:16px 0 4px}
+summary{
+  cursor:pointer;list-style:none;font-weight:700;font-size:15px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px
+}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--display);font-size:24px;color:var(--ink-60);line-height:1}
+details[open] summary::after{content:"–"}
+details .body{padding:14px 0 6px;font-size:14.5px;color:var(--ink-60)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-60);font-weight:700}
+tr.here td{background:rgba(192,128,31,.13);font-weight:700;color:var(--ink)}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;
+  background:var(--oat-2);padding:2px 6px;border-radius:5px;color:var(--ink)
+}
+.formula{font-size:15px;color:var(--ink);margin:0 0 10px}
+footer{margin:26px 0 0;font-size:12.5px;color:var(--ink-60);line-height:1.5}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow" id="eyebrow">Familienordnung</p>
+  <h1>Was ist mein <em>Familienbeitrag?</em></h1>
+  <p class="lede">Trag ein, was diesen Monat netto bei dir angekommen ist. Der Rest rechnet sich von selbst.</p>
+</header>
+
+<div class="panel">
+  <label for="netto">Nettoeinkommen im Monat</label>
+  <div class="moneyfield">
+    <input id="netto" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="nettohint">
+    <span class="cur">€</span>
+  </div>
+  <p class="hint" id="nettohint">Aus eigener Arbeit: Ausbildung, Minijob, Ferienjob, Nebenjob. Geschenke und Taschengeld zählen nicht mit.</p>
+
+  <div class="scale" aria-hidden="true">
+    <svg id="scaleSvg" viewBox="0 0 600 168"></svg>
+    <p class="scalecap" id="scalecap"></p>
+  </div>
+</div>
+
+<div class="result">
+  <p class="pct" id="pct">–</p>
+  <p class="amount" id="beitrag">0<small>€</small></p>
+  <p class="amountlabel">Dein Familienbeitrag in diesem Monat</p>
+  <div class="split">
+    <div>
+      <p class="k">Bei dir bleiben</p>
+      <p class="v" id="rest">0 €</p>
+    </div>
+    <div>
+      <p class="k">Im Jahr</p>
+      <p class="v" id="jahr">0 €</p>
+    </div>
+  </div>
+  <p class="capnote" id="capnote"></p>
+</div>
+
+<div class="panel">
+  <label style="margin-bottom:14px">Überweisung</label>
+
+  <div class="namefield" style="margin-bottom:16px">
+    <label for="name" style="font-weight:400;font-size:12.5px;color:var(--ink-60)">Dein Name</label>
+    <input id="name" type="text" autocomplete="off" placeholder="Vorname">
+  </div>
+
+  <div class="copyline">
+    <span class="txt"><b>Verwendungszweck</b><span id="zweck">–</span></span>
+    <button class="copy" type="button" data-src="zweck">Kopieren</button>
+  </div>
+
+  <div id="bankblock"></div>
+</div>
+
+<details>
+  <summary>Die Staffel im Überblick</summary>
+  <div class="body">
+    <table id="tabelle">
+      <thead><tr><th>Netto</th><th>Anteil</th><th>Beitrag</th><th>Bleibt</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p style="margin:12px 0 0">Zwischenwerte werden genau gerechnet, nicht auf die nächste Zeile gerundet.</p>
+  </div>
+</details>
+
+<details>
+  <summary>Wie gerechnet wird</summary>
+  <div class="body">
+    <p class="formula" id="formel1"></p>
+    <p class="formula" id="formel2"></p>
+    <p id="formel3"></p>
+  </div>
+</details>
+
+<footer id="footer"></footer>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   EINSTELLUNGEN — hier und nur hier wird geändert.
+   Tabelle, Kurve, Formeltext und Rechnung leiten sich alle hieraus ab.
+   ══════════════════════════════════════════════════════════════════ */
+const CONFIG = {
+  // Leer lassen (""), solange die Seite öffentlich erreichbar ist.
+  familie:      "",
+  gueltigAb:    "01.08.2026",
+
+  /* --- Staffel --- */
+  basisBetrag:  100,   // € — ab hier beginnt die Staffel
+  basisProzent: 10,    // % Anteil bei basisBetrag
+  divisor:      45,    // je 45 € mehr Netto ein Prozentpunkt mehr
+  maxProzent:   30,    // % — Deckel des Anteils
+  maxBeitrag:   500,   // € — Höchstbetrag pro Monat
+  minProzent:   10,    // % — Anteil unterhalb von basisBetrag
+
+  /* --- Überweisung --- */
+  // Ohne Monatsangabe, damit der Text unverändert in einen Dauerauftrag passt.
+  verwendungszweck: "Familienbeitrag {name}",
+
+  /* ⚠️ Solange die Seite öffentlich erreichbar ist: ibanAnzeigen auf false lassen.
+     Eine einmal veröffentlichte IBAN lässt sich nicht zurückholen.            */
+  ibanAnzeigen: false,
+  kontoinhaber: "Peter Peters",
+  bank:         "C24",
+  iban:         "DE05500240248424849636",
+
+  fusszeile: "Diese Seite rechnet nur. Sie speichert nichts und sendet nichts."
+};
+/* ═══════════════════════ ab hier Technik ═══════════════════════════ */
+
+const $ = id => document.getElementById(id);
+const C = CONFIG;
+
+const eur = n => n.toLocaleString("de-DE",{maximumFractionDigits:0}) + " €";
+const pctFmt = n => n.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1}) + " %";
+const ibanPretty = s => s.replace(/\s/g,"").replace(/(.{4})/g,"$1 ").trim();
+
+/* Anteil in Prozent, an beiden Enden begrenzt */
+function anteil(netto){
+  if(netto <= 0) return 0;
+  const roh = C.basisProzent + (netto - C.basisBetrag) / C.divisor;
+  return Math.min(C.maxProzent, Math.max(C.minProzent, roh));
+}
+/* Beitrag in ganzen Euro, gedeckelt */
+function beitrag(netto){
+  if(netto <= 0) return 0;
+  return Math.min(C.maxBeitrag, Math.round(netto * anteil(netto) / 100));
+}
+/* Ab diesem Netto greift der Höchstbetrag */
+const deckelAb = C.maxBeitrag / (C.maxProzent/100);
+
+/* ---------- Staffel-Band ---------- */
+const XMAX = Math.ceil((deckelAb * 1.5) / 500) * 500;
+const W = 600, PAD_L = 8, PAD_R = 8, TOP = 16, BASE = 128;
+const YMAX = C.maxProzent * 1.12;
+const px = v => PAD_L + (v / XMAX) * (W - PAD_L - PAD_R);
+const py = p => BASE - (p / YMAX) * (BASE - TOP);
+const eff = v => v <= 0 ? 0 : (beitrag(v) / v) * 100;   // effektiver Anteil inkl. Deckelwirkung
+
+function zeichneBand(netto){
+  const pts = [];
+  for(let v = 0; v <= XMAX; v += 5) pts.push([px(v), py(eff(Math.max(v,1)))]);
+  const line = pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  const area = line + " L " + px(XMAX).toFixed(1) + " " + BASE + " L " + px(0).toFixed(1) + " " + BASE + " Z";
+
+  const ticks = [C.basisBetrag, 500, 1000, Math.round(deckelAb)];
+  const tickSvg = ticks.map(t =>
+    '<line x1="'+px(t)+'" y1="'+BASE+'" x2="'+px(t)+'" y2="'+(BASE+5)+'" stroke="var(--line)" stroke-width="1.5"/>'+
+    '<text x="'+px(t)+'" y="'+(BASE+22)+'" text-anchor="middle" font-family="Karla,sans-serif" '+
+    'font-size="12" fill="var(--ink-60)">'+t.toLocaleString("de-DE")+' €</text>').join("");
+
+  let marker = "";
+  if(netto > 0){
+    const v = Math.min(netto, XMAX), x = px(v), y = py(eff(v));
+    const anchor = x > W-70 ? "end" : (x < 40 ? "start" : "middle");
+    marker =
+      '<line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+BASE+'" stroke="var(--ochre)" stroke-width="2"/>'+
+      '<circle cx="'+x+'" cy="'+y+'" r="6.5" fill="var(--ochre)" stroke="var(--oat-2)" stroke-width="2.5"/>'+
+      '<text x="'+x+'" y="'+(y-14)+'" text-anchor="'+anchor+'" font-family="Newsreader,Georgia,serif" '+
+      'font-size="17" font-weight="600" fill="var(--ink)">'+pctFmt(eff(v))+'</text>';
+  }
+
+  $("scaleSvg").innerHTML =
+    '<path d="'+area+'" fill="rgba(44,71,57,.13)"/>'+
+    '<path d="'+line+'" fill="none" stroke="var(--forest)" stroke-width="2.5" stroke-linejoin="round"/>'+
+    '<line x1="'+px(0)+'" y1="'+BASE+'" x2="'+px(XMAX)+'" y2="'+BASE+'" stroke="var(--line)" stroke-width="1.5"/>'+
+    tickSvg + marker;
+
+  $("scalecap").textContent =
+    "Der Anteil steigt von " + C.basisProzent + " % auf " + C.maxProzent + " %, bleibt dort — und sinkt wieder, "
+    + "sobald der Höchstbetrag von " + eur(C.maxBeitrag) + " greift (ab rund " + eur(deckelAb) + " netto).";
+}
+
+/* ---------- Tabelle ---------- */
+function baueTabelle(netto){
+  const tb = $("tabelle").querySelector("tbody");
+  const zeilen = [];
+  for(let v = C.basisBetrag; v <= 1000; v += 100) zeilen.push(v);
+  tb.innerHTML = zeilen.map(v => {
+    const b = beitrag(v);
+    const hier = (netto > 0 && netto < 1050 && Math.abs(netto - v) < 50) ? ' class="here"' : "";
+    return "<tr"+hier+"><td>"+eur(v)+"</td><td>"+pctFmt(anteil(v))+"</td><td>"+eur(b)+"</td><td>"+eur(v-b)+"</td></tr>";
+  }).join("") +
+  "<tr"+(netto >= 1050 ? ' class="here"' : "")+"><td>ab "+eur(1000)+"</td><td>"+C.maxProzent+" %</td>"+
+  "<td>höchstens "+eur(C.maxBeitrag)+"</td><td>Restbetrag</td></tr>";
+}
+
+/* ---------- Berechnen ---------- */
+function parseEingabe(s){
+  const v = parseFloat(String(s).replace(/[^\d,.-]/g,"").replace(/\./g,"").replace(",","."));
+  return isFinite(v) && v > 0 ? v : 0;
+}
+
+function rechne(){
+  const netto = parseEingabe($("netto").value);
+  const b = beitrag(netto);
+
+  $("pct").textContent = netto > 0 ? pctFmt(eff(netto)) + " von " + eur(netto) : "Noch nichts eingetragen";
+  $("beitrag").innerHTML = (netto > 0 ? b.toLocaleString("de-DE") : "0") + "<small>€</small>";
+  $("rest").textContent = eur(Math.max(0, netto - b));
+  $("jahr").textContent = eur(b * 12);
+
+  const gedeckelt = netto > deckelAb + 0.5;
+  $("capnote").className = "capnote" + (gedeckelt ? " on" : "");
+  if(gedeckelt) $("capnote").textContent =
+    "Der Höchstbetrag greift: ohne Deckel wären es " + eur(Math.round(netto*C.maxProzent/100))
+    + ". Alles darüber bleibt bei dir.";
+
+  zeichneBand(netto);
+  baueTabelle(netto);
+}
+
+/* ---------- Verwendungszweck ---------- */
+function bauZweck(){
+  const nm = $("name").value.trim();
+  const t = C.verwendungszweck.replace("{name}", nm).replace(/\s+/g," ").trim();
+  $("zweck").textContent = t || "–";
+}
+
+/* ---------- Kopieren ---------- */
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }catch(e){}
+  try{
+    const ta = document.createElement("textarea");
+    ta.value = t; ta.setAttribute("readonly","");
+    ta.style.cssText = "position:fixed;top:-1000px;opacity:0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    const ok = document.execCommand("copy"); document.body.removeChild(ta); return ok;
+  }catch(e){ return false; }
+}
+document.addEventListener("click", async e => {
+  const btn = e.target.closest("button.copy"); if(!btn) return;
+  const el = $(btn.dataset.src);
+  const raw = btn.dataset.raw || el.textContent;
+  const ok = await copyText(raw);
+  const alt = btn.dataset.label || btn.textContent;
+  btn.dataset.label = alt;
+  btn.textContent = ok ? "Kopiert" : "Bitte markieren";
+  btn.classList.toggle("done", ok);
+  if(!ok && window.getSelection){
+    const r = document.createRange(); r.selectNodeContents(el);
+    getSelection().removeAllRanges(); getSelection().addRange(r);
+  }
+  setTimeout(()=>{ btn.textContent = alt; btn.classList.remove("done"); }, 1800);
+});
+
+/* ---------- Aufbau ---------- */
+function init(){
+  $("eyebrow").textContent = (C.familie ? C.familie + " · " : "") + "Familienordnung · gültig ab " + C.gueltigAb;
+
+  if(C.ibanAnzeigen){
+    $("bankblock").innerHTML =
+      '<div class="copyline">'+
+        '<span class="txt"><b>IBAN</b><span id="ibanTxt">'+ibanPretty(C.iban)+'</span></span>'+
+        '<button class="copy" type="button" data-src="ibanTxt" data-raw="'+C.iban.replace(/\s/g,"")+'">Kopieren</button>'+
+      '</div>'+
+      '<p class="meta">'+C.kontoinhaber+' · '+C.bank+'</p>';
+  }else{
+    $("bankblock").innerHTML =
+      '<p class="meta">Die Kontodaten bekommst du einmal direkt von uns — sie stehen bewusst nicht auf dieser Seite.</p>';
+  }
+
+  $("formel1").innerHTML = "Anteil in Prozent = <code>" + C.basisProzent + " + (Netto − " + C.basisBetrag + ") ÷ " + C.divisor + "</code>";
+  $("formel2").innerHTML = "Beitrag = <code>Netto × Anteil ÷ 100</code>, auf volle Euro gerundet";
+  $("formel3").textContent =
+    "Der Anteil bleibt immer zwischen " + C.minProzent + " % und " + C.maxProzent + " %. Der Beitrag beträgt höchstens "
+    + eur(C.maxBeitrag) + " im Monat — das ist ab rund " + eur(deckelAb) + " netto der Fall.";
+
+  $("footer").textContent = C.fusszeile;
+
+  $("netto").addEventListener("input", rechne);
+  $("name").addEventListener("input", bauZweck);
+  rechne();
+  bauZweck();
+}
+init();
+</script>
+</body>
+</html>
